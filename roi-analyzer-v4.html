@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROI Analysis Suite</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Crimson+Pro:wght@300;400;500;600&family=Source+Sans+3:wght@300;400;600&display=swap');
+        
+        :root {
+            --primary-dark: #1a1f2e;
+            --primary-medium: #2d3748;
+            --accent-gold: #d4af37;
+            --accent-gold-light: #e8d19a;
+            --text-primary: #e8e8e8;
+            --text-secondary: #a0aec0;
+            --bg-main: #0f1419;
+            --bg-card: #1a1f2e;
+            --bg-elevated: #242b3d;
+            --border-subtle: #2d3748;
+            --border-accent: #3d4a5c;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
+            --info: #4299e1;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            letter-spacing: 0.5px;
+        }
+        
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 1.5rem 0;
+            overflow-y: auto;
+        }
+        
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+        
+        .nav-section-title {
+            padding: 0 1.5rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .nav-item {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .nav-item:hover {
+            background: var(--bg-elevated);
+            border-left-color: var(--accent-gold);
+        }
+        
+        .nav-item.active {
+            background: var(--bg-elevated);
+            border-left-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.7;
+        }
+        
+        .nav-item.active .nav-icon {
+            opacity: 1;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .top-bar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .perspective-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .perspective-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .perspective-dropdown {
+            padding: 0.5rem 1rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-accent);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        
+        .perspective-dropdown:hover {
+            border-color: var(--accent-gold);
+        }
+        
+        .perspective-dropdown:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+        
+        .page-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-badge.ready {
+            background: rgba(72, 187, 120, 0.1);
+            color: var(--success);
+        }
+        
+        .status-badge.processing {
+            background: rgba(237, 137, 54, 0.1);
+            color: var(--warning);
+        }
+        
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+        
+        /* Upload Screen */
+        .upload-container {
+            max-width: 600px;
+            margin: 4rem auto;
+            text-align: center;
+        }
+        
+        .upload-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        
+        .upload-description {
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            line-height: 1.8;
+        }
+        
+        .upload-zone {
+            border: 2px dashed var(--border-accent);
+            border-radius: 12px;
+            padding: 4rem 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--bg-card);
+        }
+        
+        .upload-zone:hover {
+            border-color: var(--accent-gold);
+            background: var(--bg-elevated);
+        }
+        
+        .upload-zone.dragover {
+            border-color: var(--accent-gold);
+            background: var(--bg-elevated);
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1.5rem;
+            opacity: 0.5;
+        }
+        
+        .upload-text {
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .upload-hint {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent-gold);
+            color: var(--primary-dark);
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-gold-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+        
+        /* Timeline View */
+        .timeline-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+            height: calc(100vh - 140px);
+        }
+        
+        .timeline-main {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            overflow-y: auto;
+            padding-right: 1rem;
+        }
+        
+        .section-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            padding: 1.5rem;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+        }
+        
+        .search-box {
+            padding: 0.5rem 1rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            width: 250px;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent-gold), transparent);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+        
+        .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+        .timeline-item:nth-child(2) { animation-delay: 0.2s; }
+        .timeline-item:nth-child(3) { animation-delay: 0.3s; }
+        .timeline-item:nth-child(4) { animation-delay: 0.4s; }
+        .timeline-item:nth-child(5) { animation-delay: 0.5s; }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+        }
+        
+        .timeline-marker {
+            position: absolute;
+            left: -2rem;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            border: 3px solid var(--bg-main);
+        }
+        
+        .timeline-marker.has-inconsistency {
+            background: var(--danger);
+            box-shadow: 0 0 0 4px rgba(245, 101, 101, 0.2);
+        }
+        
+        .timeline-date {
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-event {
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .timeline-inconsistency {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            background: rgba(245, 101, 101, 0.1);
+            border-left: 3px solid var(--danger);
+            border-radius: 4px;
+        }
+        
+        .inconsistency-flag {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--danger);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .inconsistency-detail {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        /* Tree Table */
+        .tree-table {
+            margin-top: 1rem;
+        }
+        
+        .tree-node {
+            margin-bottom: 0.5rem;
+        }
+        
+        .tree-parent {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tree-parent:hover {
+            background: var(--bg-main);
+        }
+        
+        .tree-toggle {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-gold);
+            font-weight: bold;
+            transition: transform 0.2s ease;
+        }
+        
+        .tree-toggle.expanded {
+            transform: rotate(90deg);
+        }
+        
+        .tree-person-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .tree-children {
+            margin-left: 2.5rem;
+            margin-top: 0.5rem;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .tree-children.visible {
+            display: block;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .tree-testimony {
+            padding: 0.75rem;
+            background: var(--bg-main);
+            border-left: 2px solid var(--border-accent);
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        /* Inconsistencies Panel */
+        .inconsistencies-panel {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .inconsistency-item {
+            background: var(--bg-elevated);
+            border-left: 3px solid var(--warning);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        
+        .inconsistency-item.gap-high {
+            border-left-color: var(--danger);
+        }
+        
+        .inconsistency-item.gap-medium {
+            border-left-color: var(--warning);
+        }
+        
+        .inconsistency-type {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--warning);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .gap-high .inconsistency-type {
+            color: var(--danger);
+        }
+        
+        .gap-priority {
+            font-size: 0.65rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            background: rgba(237, 137, 54, 0.2);
+            color: var(--warning);
+        }
+        
+        .gap-priority.priority-high {
+            background: rgba(245, 101, 101, 0.2);
+            color: var(--danger);
+        }
+        
+        .inconsistency-description {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+        
+        .highlight {
+            background: rgba(245, 101, 101, 0.2);
+            padding: 0.125rem 0.25rem;
+            border-radius: 3px;
+            color: var(--text-primary);
+        }
+        
+        /* Network Graph */
+        .network-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            height: calc(100vh - 140px);
+        }
+        
+        .graph-area {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            padding: 1.5rem;
+            position: relative;
+        }
+        
+        #networkGraph {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+        
+        .contacts-panel {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .contact-card {
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--accent-gold);
+        }
+        
+        .contact-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+        
+        .contact-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .contact-priority {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .priority-high {
+            background: rgba(245, 101, 101, 0.2);
+            color: var(--danger);
+        }
+        
+        .priority-medium {
+            background: rgba(237, 137, 54, 0.2);
+            color: var(--warning);
+        }
+        
+        .contact-role {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+        
+        .contact-suggestions {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg-main);
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+        }
+        
+        .suggestions-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-gold);
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        
+        .suggestions-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .suggestion-item {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+            padding-left: 1rem;
+            position: relative;
+        }
+        
+        .suggestion-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .suggestion-item::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent-gold);
+            font-weight: bold;
+        }
+        
+        .contact-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .btn-small {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.75rem;
+            border-radius: 4px;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-accent);
+            color: var(--text-secondary);
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        
+        .contact-notes {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+        
+        .notes-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .notes-textarea {
+            width: 100%;
+            background: var(--bg-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 0.5rem;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        .notes-textarea:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+        
+        /* Viewer */
+        .viewer-container {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            height: calc(100vh - 180px);
+            overflow-y: auto;
+        }
+        
+        .document-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--accent-gold);
+        }
+        
+        .document-meta {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .document-content {
+            line-height: 1.9;
+            font-size: 0.95rem;
+        }
+        
+        .document-content p {
+            margin-bottom: 1.5rem;
+        }
+        
+        .document-content h3 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 2rem 0 1rem 0;
+        }
+        
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 20, 25, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .loading-overlay.visible {
+            display: flex;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border-subtle);
+            border-top-color: var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .timeline-layout,
+            .network-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                width: 240px;
+            }
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-accent);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-gold);
+        }
+        
+        /* Source Citations */
+        .source-ref {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--accent-gold);
+            cursor: pointer;
+            position: relative;
+            text-decoration: none;
+            border-bottom: 1px dotted var(--accent-gold);
+            transition: all 0.2s ease;
+        }
+        
+        .source-ref:hover {
+            color: var(--accent-gold-light);
+            border-bottom-color: var(--accent-gold-light);
+        }
+        
+        .source-icon {
+            width: 12px;
+            height: 12px;
+            opacity: 0.8;
+        }
+        
+        .source-popover {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-8px);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-accent);
+            border-radius: 8px;
+            padding: 1rem;
+            min-width: 300px;
+            max-width: 400px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+            display: none;
+            animation: popoverFadeIn 0.2s ease;
+        }
+        
+        @keyframes popoverFadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(-8px);
+            }
+        }
+        
+        .source-ref:hover .source-popover {
+            display: block;
+        }
+        
+        .source-popover::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 8px solid var(--bg-elevated);
+        }
+        
+        .popover-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        
+        .popover-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+        
+        .popover-location {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-left: auto;
+        }
+        
+        .popover-excerpt {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            font-style: italic;
+        }
+        
+        .popover-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .popover-link {
+            flex: 1;
+            padding: 0.4rem 0.75rem;
+            background: var(--accent-gold);
+            color: var(--primary-dark);
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        
+        .popover-link:hover {
+            background: var(--accent-gold-light);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Analyzing Report of Investigation...</div>
+    </div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">ROI Analysis</div>
+                <div class="logo-subtitle">Legal Intelligence Suite</div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Workspace</div>
+                    <div class="nav-item active" data-view="upload">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        Upload Document
+                    </div>
+                    <div class="nav-item" data-view="viewer">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        View Document
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Analysis</div>
+                    <div class="nav-item" data-view="timeline">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Timeline & Testimonies
+                    </div>
+                    <div class="nav-item" data-view="network">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        Network Analysis
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title" id="pageTitle">Upload Document</div>
+                <div class="top-bar-actions">
+                    <div class="perspective-selector" id="perspectiveSelector" style="display: none;">
+                        <label for="perspectiveDropdown" class="perspective-label">Representing:</label>
+                        <select id="perspectiveDropdown" class="perspective-dropdown">
+                            <option value="complainant">Complainant (Jennifer Adams)</option>
+                            <option value="respondent">Respondent (Michael Chen)</option>
+                        </select>
+                    </div>
+                    <div class="status-badge ready" id="statusBadge">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <circle cx="8" cy="8" r="8"/>
+                        </svg>
+                        Ready
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-area" id="contentArea">
+                <!-- Upload View -->
+                <div id="uploadView" class="view-content">
+                    <div class="upload-container">
+                        <h1 class="upload-title">Begin Case Analysis</h1>
+                        <p class="upload-description">
+                            Upload a Report of Investigation (ROI) to begin comprehensive analysis. 
+                            The system will extract testimonies, build timelines, and identify inconsistencies 
+                            to strengthen your case strategy.
+                        </p>
+                        <div class="upload-zone" id="uploadZone">
+                            <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                            </svg>
+                            <div class="upload-text">Drop your ROI here or click to browse</div>
+                            <div class="upload-hint">Supports PDF, DOCX, TXT files</div>
+                            <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Viewer View -->
+                <div id="viewerView" class="view-content" style="display: none;">
+                    <div class="viewer-container">
+                        <h2 class="document-title" id="docTitle">Report of Investigation</h2>
+                        <div class="document-meta">
+                            <div><strong>Case:</strong> <span id="docCase">—</span></div>
+                            <div><strong>Date:</strong> <span id="docDate">—</span></div>
+                            <div><strong>Investigator:</strong> <span id="docInvestigator">—</span></div>
+                        </div>
+                        <div class="document-content" id="docContent">
+                            <p>No document loaded. Please upload a report to view its contents.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timeline View -->
+                <div id="timelineView" class="view-content" style="display: none;">
+                    <div class="timeline-layout">
+                        <div class="timeline-main">
+                            <!-- Timeline Section -->
+                            <div class="section-card">
+                                <div class="section-header">
+                                    <h2 class="section-title">Timeline of Events</h2>
+                                </div>
+                                <div class="timeline" id="timeline">
+                                    <!-- Timeline items will be inserted here -->
+                                </div>
+                            </div>
+                            
+                            <!-- Testimonies Section -->
+                            <div class="section-card">
+                                <div class="section-header">
+                                    <h2 class="section-title">Witness Testimonies</h2>
+                                    <input type="text" class="search-box" id="testimonySearch" placeholder="Search testimonies...">
+                                </div>
+                                <div class="tree-table" id="testimoniesTree">
+                                    <!-- Tree table will be inserted here -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Inconsistencies Panel -->
+                        <div class="inconsistencies-panel">
+                            <h2 class="section-title">Information Gaps</h2>
+                            <div id="inconsistenciesList">
+                                <!-- Gaps will be inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Network View -->
+                <div id="networkView" class="view-content" style="display: none;">
+                    <div class="network-container">
+                        <div class="graph-area">
+                            <div class="section-header">
+                                <h2 class="section-title">Involvement Network</h2>
+                            </div>
+                            <svg id="networkGraph"></svg>
+                        </div>
+                        
+                        <div class="contacts-panel">
+                            <h2 class="section-title">Key Contacts</h2>
+                            <div id="contactsList">
+                                <!-- Contact cards will be inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const appState = {
+            currentView: 'upload',
+            documentLoaded: false,
+            analysisComplete: false,
+            currentDocument: null,
+            mockData: null,
+            perspective: 'complainant'
+        };
+
+        // Helper function to create source citation
+        function createSourceCitation(source) {
+            if (!source) return '';
+            return `
+                <span class="source-ref" onclick="event.stopPropagation(); navigateToSource('${source.page}')">
+                    <svg class="source-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    ${source.page}
+                    <span class="source-popover">
+                        <div class="popover-header">
+                            <span class="popover-title">Source Document</span>
+                            <span class="popover-location">${source.page}</span>
+                        </div>
+                        <div class="popover-excerpt">"${source.excerpt}"</div>
+                        <div class="popover-actions">
+                            <a href="#" class="popover-link" onclick="event.preventDefault(); navigateToSource('${source.page}')">View in Document</a>
+                        </div>
+                    </span>
+                </span>
+            `;
+        }
+
+        function navigateToSource(page) {
+            // Switch to viewer and scroll to location (mocked)
+            switchView('viewer');
+            alert(`Navigating to ${page} in the source document. In a production app, this would scroll to the exact location and highlight the relevant text.`);
+        }
+
+        // Mock Data Generator
+        function generateMockAnalysis() {
+            return {
+                document: {
+                    title: "Report of Investigation - Case #2024-0847",
+                    case: "EEOC-2024-0847",
+                    date: "January 15, 2024",
+                    investigator: "Sarah Martinez, Senior Investigator",
+                    content: `
+                        <h3>Executive Summary</h3>
+                        <p>This report documents findings from investigation #2024-0847 regarding allegations of workplace harassment brought forth by the complainant, Jennifer Adams, against her supervisor, Michael Chen, at TechCorp Industries.</p>
+                        
+                        <h3>Background</h3>
+                        <p>The complainant filed a formal complaint on December 1, 2023, alleging a pattern of inappropriate behavior and hostile work environment spanning from September 2023 through November 2023. The investigation was initiated on December 5, 2023, and involved interviews with 12 witnesses, review of email communications, and examination of company records.</p>
+                        
+                        <h3>Findings</h3>
+                        <p>Multiple witnesses corroborated aspects of the complainant's testimony. The preponderance of evidence suggests that incidents occurred on multiple occasions during the timeframe specified. However, certain details regarding specific dates and locations show variation among witness accounts.</p>
+                        
+                        <h3>Witness Statements</h3>
+                        <p>Detailed testimony was collected from all relevant parties. The complainant provided specific accounts of three separate incidents occurring on September 15, October 3, and November 12. Supporting witnesses confirmed observing concerning behavior during the October timeframe, though exact dates varied in their recollection.</p>
+                    `
+                },
+                timeline: [
+                    {
+                        date: "September 15, 2023",
+                        event: "First alleged incident during team meeting. Complainant reports inappropriate comments made by supervisor.",
+                        inconsistency: null,
+                        source: {
+                            page: "p. 4",
+                            excerpt: "The complainant testified that on September 15, 2023, during the weekly team meeting, Mr. Chen made several inappropriate comments about her appearance in front of the entire team."
+                        }
+                    },
+                    {
+                        date: "September 28, 2023",
+                        event: "Complainant discusses concerns with colleague Robert Kim, who advises documentation.",
+                        inconsistency: {
+                            type: "Timeline Gap",
+                            description: "Robert Kim confirms conversation occurred in 'late September' but complainant's October 20 email to HR makes no mention of this prior consultation or any previous incidents."
+                        },
+                        source: {
+                            page: "p. 7",
+                            excerpt: "Mr. Kim stated: 'Jennifer approached me in late September about concerns with Michael. She seemed genuinely distressed and asked for advice on how to handle the situation. I advised her to document everything and consider speaking with HR.'"
+                        }
+                    },
+                    {
+                        date: "October 3, 2023",
+                        event: "Second alleged incident in office hallway. Witnessed by Lisa Thompson and David Park.",
+                        inconsistency: {
+                            type: "Date & Time Conflict",
+                            description: "Complainant states incident occurred on October 3 at 2:30 PM. David Park recalls October 5 or 6. Lisa Thompson says 'early October' around 'lunch time' (12-1 PM)."
+                        },
+                        source: {
+                            page: "p. 5",
+                            excerpt: "According to the complainant: 'On October 3, I encountered Michael in the hallway near the break room around 2:30 PM. He made unwanted physical contact and inappropriate remarks.'"
+                        }
+                    },
+                    {
+                        date: "October 20, 2023",
+                        event: "Complainant sends email to HR representative expressing general workplace concerns.",
+                        inconsistency: null,
+                        source: {
+                            page: "p. 9",
+                            excerpt: "HR Director Williams confirmed: 'Jennifer first contacted me via email on October 20 expressing general concerns about the work environment. She requested a meeting.'"
+                        }
+                    },
+                    {
+                        date: "November 12, 2023",
+                        event: "Third alleged incident during after-hours work session. No direct witnesses present.",
+                        inconsistency: {
+                            type: "Contradictory Evidence",
+                            description: "Complainant claims incident occurred around 7 PM while working late. HR records confirm Michael Chen took a personal day on November 12. Security logs show no after-hours access by Chen."
+                        },
+                        source: {
+                            page: "p. 5-6",
+                            excerpt: "The complainant stated: 'The most serious incident happened on November 12 when I was working late. Michael came to my desk around 7 PM and made explicit comments. I felt threatened and unsafe.'"
+                        }
+                    },
+                    {
+                        date: "November 18, 2023",
+                        event: "Complainant meets with HR Director Karen Williams to discuss filing formal complaint.",
+                        inconsistency: null,
+                        source: {
+                            page: "p. 9",
+                            excerpt: "Williams testified: 'We met on November 18 to discuss her concerns in detail. At that meeting, she disclosed specific allegations against Michael Chen.'"
+                        }
+                    },
+                    {
+                        date: "December 1, 2023",
+                        event: "Formal complaint filed with EEOC. Investigation officially initiated.",
+                        inconsistency: null,
+                        source: {
+                            page: "p. 2",
+                            excerpt: "This investigation was initiated on December 5, 2023, following a formal complaint filed on December 1, 2023, by Ms. Jennifer Adams."
+                        }
+                    }
+                ],
+                testimonies: [
+                    {
+                        name: "Jennifer Adams",
+                        role: "Complainant",
+                        statements: [
+                            {
+                                text: "The first incident occurred on September 15 during our weekly team meeting. Michael made several inappropriate comments about my appearance in front of the entire team.",
+                                source: { page: "p. 4", excerpt: "During her interview on December 8, 2023, Ms. Adams stated: 'The first incident occurred on September 15 during our weekly team meeting. Michael made several inappropriate comments about my appearance in front of the entire team.'" }
+                            },
+                            {
+                                text: "On October 3, I encountered Michael in the hallway near the break room around 2:30 PM. He made unwanted physical contact and inappropriate remarks.",
+                                source: { page: "p. 5", excerpt: "The complainant described the October incident: 'On October 3, I encountered Michael in the hallway near the break room around 2:30 PM. He made unwanted physical contact and inappropriate remarks.'" }
+                            },
+                            {
+                                text: "The most serious incident happened on November 12 when I was working late. Michael came to my desk around 7 PM and made explicit comments. I felt threatened and unsafe.",
+                                source: { page: "p. 5-6", excerpt: "Ms. Adams provided the following account: 'The most serious incident happened on November 12 when I was working late. Michael came to my desk around 7 PM and made explicit comments. I felt threatened and unsafe.'" }
+                            },
+                            {
+                                text: "I spoke with Robert Kim about the situation in late September. He encouraged me to document everything that was happening.",
+                                source: { page: "p. 6", excerpt: "When asked about seeking advice, the complainant stated: 'I spoke with Robert Kim about the situation in late September. He encouraged me to document everything that was happening.'" }
+                            }
+                        ]
+                    },
+                    {
+                        name: "Michael Chen",
+                        role: "Respondent / Supervisor",
+                        statements: [
+                            {
+                                text: "I have always maintained professional relationships with all team members. These allegations are completely unfounded.",
+                                source: { page: "p. 10", excerpt: "Mr. Chen's opening statement: 'I have always maintained professional relationships with all team members. These allegations are completely unfounded.'" }
+                            },
+                            {
+                                text: "Regarding the team meeting on September 15, I recall complimenting the team's work, but I don't remember making any personal comments.",
+                                source: { page: "p. 10", excerpt: "When questioned about the September 15 meeting, Mr. Chen responded: 'I recall complimenting the team's work, but I don't remember making any personal comments.'" }
+                            },
+                            {
+                                text: "I may have had a brief conversation with Ms. Adams in early October, but it was entirely work-related and professional.",
+                                source: { page: "p. 11", excerpt: "Regarding the October hallway incident, the respondent stated: 'I may have had a brief conversation with Ms. Adams in early October, but it was entirely work-related and professional.'" }
+                            },
+                            {
+                                text: "I was not in the office on November 12. I had taken a personal day, which is documented in the company's time-tracking system.",
+                                source: { page: "p. 11", excerpt: "Mr. Chen provided the following defense: 'I was not in the office on November 12. I had taken a personal day, which is documented in the company's time-tracking system.'" }
+                            }
+                        ]
+                    },
+                    {
+                        name: "Lisa Thompson",
+                        role: "Team Member / Witness",
+                        statements: [
+                            {
+                                text: "I was present at the September 15 meeting. I did notice Michael making comments toward Jennifer, but I wasn't close enough to hear exactly what was said.",
+                                source: { page: "p. 7", excerpt: "Ms. Thompson testified: 'I was present at the September 15 meeting. I did notice Michael making comments toward Jennifer, but I wasn't close enough to hear exactly what was said.'" }
+                            },
+                            {
+                                text: "I saw Michael and Jennifer talking in the hallway on what I think was early October. It was a Tuesday or Wednesday around lunch time. They seemed to be having a heated discussion.",
+                                source: { page: "p. 7-8", excerpt: "Regarding the hallway incident, Ms. Thompson stated: 'I saw Michael and Jennifer talking in the hallway on what I think was early October. It was a Tuesday or Wednesday around lunch time. They seemed to be having a heated discussion.'" }
+                            },
+                            {
+                                text: "Jennifer confided in me around mid-October that she was having problems with Michael, but she didn't give me specific details at that time.",
+                                source: { page: "p. 8", excerpt: "Ms. Thompson added: 'Jennifer confided in me around mid-October that she was having problems with Michael, but she didn't give me specific details at that time.'" }
+                            }
+                        ]
+                    },
+                    {
+                        name: "David Park",
+                        role: "Team Member / Witness",
+                        statements: [
+                            {
+                                text: "I attended the September 15 meeting remotely via video call, so I can't speak to what happened in the room.",
+                                source: { page: "p. 8", excerpt: "Mr. Park explained his limited perspective: 'I attended the September 15 meeting remotely via video call, so I can't speak to what happened in the room.'" }
+                            },
+                            {
+                                text: "I remember seeing Michael and Jennifer in the hallway in October. I believe it was October 5 or 6, not the 3rd. It was definitely after the monthly review meeting.",
+                                source: { page: "p. 8", excerpt: "When asked about the October incident, Mr. Park stated: 'I remember seeing Michael and Jennifer in the hallway in October. I believe it was October 5 or 6, not the 3rd. It was definitely after the monthly review meeting.'" }
+                            },
+                            {
+                                text: "Michael has always seemed professional in my interactions with him. I haven't personally witnessed any inappropriate behavior.",
+                                source: { page: "p. 9", excerpt: "Mr. Park characterized his observations: 'Michael has always seemed professional in my interactions with him. I haven't personally witnessed any inappropriate behavior.'" }
+                            }
+                        ]
+                    },
+                    {
+                        name: "Robert Kim",
+                        role: "Senior Team Member / Advisor",
+                        statements: [
+                            {
+                                text: "Jennifer approached me in late September about concerns with Michael. She seemed genuinely distressed and asked for advice on how to handle the situation.",
+                                source: { page: "p. 7", excerpt: "Mr. Kim testified: 'Jennifer approached me in late September about concerns with Michael. She seemed genuinely distressed and asked for advice on how to handle the situation.'" }
+                            },
+                            {
+                                text: "I advised her to document everything and consider speaking with HR. I didn't witness any of the alleged incidents directly.",
+                                source: { page: "p. 7", excerpt: "Continuing his testimony, Mr. Kim stated: 'I advised her to document everything and consider speaking with HR. I didn't witness any of the alleged incidents directly.'" }
+                            },
+                            {
+                                text: "I've worked with Michael for three years. While he can be demanding, I haven't seen behavior that I would characterize as harassment.",
+                                source: { page: "p. 7", excerpt: "When asked about Mr. Chen's conduct, Mr. Kim responded: 'I've worked with Michael for three years. While he can be demanding, I haven't seen behavior that I would characterize as harassment.'" }
+                            }
+                        ]
+                    },
+                    {
+                        name: "Karen Williams",
+                        role: "HR Director",
+                        statements: [
+                            {
+                                text: "Jennifer first contacted me via email on October 20 expressing general concerns about the work environment. She requested a meeting.",
+                                source: { page: "p. 9", excerpt: "Ms. Williams recounted the initial contact: 'Jennifer first contacted me via email on October 20 expressing general concerns about the work environment. She requested a meeting.'" }
+                            },
+                            {
+                                text: "We met on November 18 to discuss her concerns in detail. At that meeting, she disclosed specific allegations against Michael Chen.",
+                                source: { page: "p. 9", excerpt: "Regarding the November meeting, Ms. Williams stated: 'We met on November 18 to discuss her concerns in detail. At that meeting, she disclosed specific allegations against Michael Chen.'" }
+                            },
+                            {
+                                text: "I reviewed company records and confirmed that Michael Chen did take a personal day on November 12, 2023, as he stated.",
+                                source: { page: "p. 9", excerpt: "Ms. Williams confirmed: 'I reviewed company records and confirmed that Michael Chen did take a personal day on November 12, 2023, as he stated.'" }
+                            }
+                        ]
+                    },
+                    {
+                        name: "Emily Rodriguez",
+                        role: "Team Member",
+                        statements: [
+                            {
+                                text: "I don't recall anything unusual at the September 15 meeting. It seemed like a normal team meeting to me.",
+                                source: { page: "p. 12", excerpt: "Ms. Rodriguez provided her perspective: 'I don't recall anything unusual at the September 15 meeting. It seemed like a normal team meeting to me.'" }
+                            },
+                            {
+                                text: "I work on a different floor and don't have much interaction with either Jennifer or Michael on a daily basis.",
+                                source: { page: "p. 12", excerpt: "When asked about her knowledge of the parties, Ms. Rodriguez stated: 'I work on a different floor and don't have much interaction with either Jennifer or Michael on a daily basis.'" }
+                            },
+                            {
+                                text: "I'm not aware of any incidents or problems between them.",
+                                source: { page: "p. 12", excerpt: "Ms. Rodriguez concluded: 'I'm not aware of any incidents or problems between them.'" }
+                            }
+                        ]
+                    }
+                ],
+                gaps: [
+                    {
+                        type: "Missing Documentation",
+                        description: "No written documentation exists from the complainant regarding the alleged incidents prior to the October 20 email to HR, despite Robert Kim advising her to 'document everything' in late September. Any notes, journals, or contemporaneous records from September-October would strengthen or weaken the case.",
+                        priority: "high",
+                        source: { page: "p. 6-7", excerpt: "Mr. Kim testified: 'I advised her to document everything and consider speaking with HR.' However, no such documentation was produced during discovery." }
+                    },
+                    {
+                        type: "Unverified Witness",
+                        description: "Emily Rodriguez claims the September 15 meeting 'seemed like a normal team meeting' but was physically present. Her seating position, line of sight to the complainant and respondent, and specific recollection of what was discussed could clarify conflicting accounts. Full interview needed.",
+                        priority: "medium",
+                        source: { page: "p. 12", excerpt: "Ms. Rodriguez provided only brief testimony: 'I don't recall anything unusual at the September 15 meeting.' No follow-up questions were asked about her specific observations or location in the room." }
+                    },
+                    {
+                        type: "Timeline Gap",
+                        description: "There is a 15-day gap between the complainant's consultation with Robert Kim (late September) and her first documented communication with HR (October 20 email). Understanding what occurred during this period and why she waited to contact HR is critical.",
+                        priority: "high",
+                        source: { page: "p. 6, 9", excerpt: "The record shows Mr. Kim's consultation in 'late September' (p. 6) and HR contact on 'October 20' (p. 9), but no explanation for the intervening period appears in the investigation notes." }
+                    },
+                    {
+                        type: "Security Records",
+                        description: "Building security access logs for the October 3-6 timeframe have not been reviewed. These records could confirm the presence of individuals in the office hallway and help establish the exact date of the alleged October incident.",
+                        priority: "high",
+                        source: { page: "p. 13", excerpt: "Investigator's note: 'Security records were not requested for the October timeframe due to witness date discrepancies. Recommend follow-up.'" }
+                    },
+                    {
+                        type: "Email Communications",
+                        description: "The content of the complainant's October 20 email to HR has been characterized as expressing 'general workplace concerns' but the full text has not been examined. This email could reveal whether specific allegations were mentioned or if concerns were more vague.",
+                        priority: "medium",
+                        source: { page: "p. 9", excerpt: "HR Director Williams stated the email expressed 'general concerns about the work environment' but the actual email text was not included in the investigative file." }
+                    },
+                    {
+                        type: "Meeting Records",
+                        description: "David Park mentioned a 'monthly review meeting' that allegedly occurred before the hallway incident he observed. Official calendar invites, attendee lists, and the exact date of this meeting could help establish the correct timeline for the October incident.",
+                        priority: "medium",
+                        source: { page: "p. 8", excerpt: "Mr. Park referenced 'the monthly review meeting' as a temporal marker, but no corroborating calendar evidence was obtained to verify this meeting's date." }
+                    },
+                    {
+                        type: "Missing Witnesses",
+                        description: "The September 15 team meeting likely had multiple attendees who have not been interviewed. A full roster of attendees should be obtained and statements collected from all individuals who were physically present in the room.",
+                        priority: "high",
+                        source: { page: "p. 13", excerpt: "Investigator's note: 'Team meeting roster not obtained. Only employees who self-identified or were named by parties were interviewed.'" }
+                    },
+                    {
+                        type: "Electronic Evidence",
+                        description: "Respondent's computer access logs, VPN connections, and work system logins for November 12 have not been examined. This digital footprint could definitively prove or disprove his presence in the office that evening.",
+                        priority: "high",
+                        source: { page: "p. 11", excerpt: "Mr. Chen asserted he 'was not in the office on November 12' and cited time-off records, but IT logs were not reviewed to confirm absence from company systems." }
+                    },
+                    {
+                        type: "Corroborating Evidence",
+                        description: "No physical evidence (photographs, screenshots, saved voicemails, etc.) has been produced by either party. The investigation should specifically ask both parties whether any such evidence exists and request its production.",
+                        priority: "medium",
+                        source: { page: "p. 13", excerpt: "Investigator's note: 'No request made for physical or electronic evidence beyond witness statements and basic HR records.'" }
+                    }
+                ],
+                network: [
+                    {
+                        id: "adams",
+                        name: "Jennifer Adams",
+                        role: "Complainant",
+                        priority: "high",
+                        involvement: "central",
+                        connections: ["chen", "kim", "thompson", "williams"],
+                        suggestions: [
+                            {
+                                text: "Clarify the exact date and time of the October incident - was it October 3rd at 2:30 PM or around lunch time?",
+                                source: { page: "p. 5, 7-8", excerpt: "Complainant states 'October 3... around 2:30 PM' (p. 5) but Thompson recalls 'early October... around lunch time' (p. 7-8). Resolve this critical discrepancy." }
+                            },
+                            {
+                                text: "Ask for any documentation, emails, or calendar entries from November 12 when she claims to have been working late",
+                                source: { page: "p. 5-6", excerpt: "Adams testified she was 'working late' on November 12 around '7 PM.' Request work emails, calendar entries, or badge swipe records to corroborate late hours." }
+                            },
+                            {
+                                text: "Request details about the conversation with Robert Kim - when exactly did it occur and what specific advice was given?",
+                                source: { page: "p. 6", excerpt: "Adams mentions speaking with Kim 'in late September' but provides no specific date. Kim's advice to 'document everything' raises questions about missing documentation." }
+                            },
+                            {
+                                text: "Inquire about any other witnesses to the September 15 team meeting who might corroborate her account",
+                                source: { page: "p. 4", excerpt: "Adams states incident occurred 'in front of the entire team' during September 15 meeting. Obtain complete attendee list and interview all present." }
+                            }
+                        ]
+                    },
+                    {
+                        id: "chen",
+                        name: "Michael Chen",
+                        role: "Respondent",
+                        priority: "high",
+                        involvement: "central",
+                        connections: ["adams", "park", "kim"],
+                        suggestions: [
+                            {
+                                text: "Request documentation proving he took a personal day on November 12 (time-off request, approval emails)",
+                                source: { page: "p. 11", excerpt: "Chen claims he 'had taken a personal day' on November 12, 'documented in the company's time-tracking system.' Obtain all related records and approval chains." }
+                            },
+                            {
+                                text: "Ask about his whereabouts and activities on November 12 - any receipts, witnesses, or electronic records?",
+                                source: { page: "p. 11", excerpt: "If Chen took November 12 off, where was he? Request alibi evidence including receipts, witness statements, phone location data, or other proof of activities." }
+                            },
+                            {
+                                text: "Discuss his recollection of the September 15 team meeting in detail - who attended, topics discussed, seating arrangement",
+                                source: { page: "p. 10", excerpt: "Chen states he 'recall[s] complimenting the team's work, but [doesn't] remember making any personal comments.' Press for specific details about the meeting." }
+                            },
+                            {
+                                text: "Inquire about his typical working relationship with Jennifer Adams prior to September 2023",
+                                source: { page: "p. 10", excerpt: "Chen claims to have 'always maintained professional relationships with all team members.' Request examples and history of interactions with Adams specifically." }
+                            }
+                        ]
+                    },
+                    {
+                        id: "thompson",
+                        name: "Lisa Thompson",
+                        role: "Direct Witness",
+                        priority: "high",
+                        involvement: "direct",
+                        connections: ["adams", "park"],
+                        suggestions: [
+                            {
+                                text: "Press for a more specific date for the hallway incident - any calendar events, meetings, or work deadlines that week that could help narrow it down?",
+                                source: { page: "p. 7-8", excerpt: "Thompson recalls 'early October... a Tuesday or Wednesday' but provides no specific date. Request review of her calendar for that week to establish exact date." }
+                            },
+                            {
+                                text: "Ask about the time discrepancy - she mentioned 'lunch time' but Adams said 2:30 PM. Can she clarify?",
+                                source: { page: "p. 5, 7-8", excerpt: "Thompson states 'around lunch time' (typically 12-1 PM) while Adams claims '2:30 PM' - a significant 1.5+ hour discrepancy requiring resolution." }
+                            },
+                            {
+                                text: "Explore her statement about Jennifer confiding in her 'around mid-October' - get a specific date if possible",
+                                source: { page: "p. 8", excerpt: "Thompson notes Adams 'confided in me around mid-October' but gives no date or details about what was shared. This conversation could be crucial evidence." }
+                            },
+                            {
+                                text: "Inquire what she observed at the September 15 meeting - her position in the room, how far from Michael and Jennifer",
+                                source: { page: "p. 7", excerpt: "Thompson 'was present' and 'noticed Michael making comments toward Jennifer, but wasn't close enough to hear exactly what was said.' Establish her exact location and line of sight." }
+                            }
+                        ]
+                    },
+                    {
+                        id: "park",
+                        name: "David Park",
+                        role: "Witness",
+                        priority: "medium",
+                        involvement: "direct",
+                        connections: ["chen", "thompson"],
+                        suggestions: [
+                            {
+                                text: "Ask why he believes the hallway incident was October 5 or 6 instead of October 3 - what makes him confident of this date?",
+                                source: { page: "p. 8", excerpt: "Park is specific: 'I believe it was October 5 or 6, not the 3rd.' This contradicts Adams directly. Establish basis for his date certainty." }
+                            },
+                            {
+                                text: "Question about the 'monthly review meeting' he mentioned - when exactly was it held? Get official meeting records",
+                                source: { page: "p. 8", excerpt: "Park uses 'monthly review meeting' as temporal anchor, stating hallway incident was 'definitely after' it. Obtain meeting date from calendar system." }
+                            },
+                            {
+                                text: "Since he attended September 15 meeting remotely, ask if it was recorded or if he has any notes from that meeting",
+                                source: { page: "p. 8", excerpt: "Park 'attended the September 15 meeting remotely via video call' - check if company records video meetings and whether recording exists." }
+                            },
+                            {
+                                text: "Explore his perspective on Michael's professional behavior - specific examples of interactions he's witnessed",
+                                source: { page: "p. 9", excerpt: "Park states 'Michael has always seemed professional in my interactions with him.' Request concrete examples to evaluate credibility of this character assessment." }
+                            }
+                        ]
+                    },
+                    {
+                        id: "kim",
+                        name: "Robert Kim",
+                        role: "Advisor",
+                        priority: "medium",
+                        involvement: "indirect",
+                        connections: ["adams", "chen"],
+                        suggestions: [
+                            "Pin down the exact date Jennifer approached him - 'late September' is vague. Any text messages or emails from that period?",
+                            "Ask what specific details Jennifer shared during their conversation - how distressed did she seem?",
+                            "Explore why he advised documentation and HR involvement - did the situation seem serious enough to warrant formal action?",
+                            "Question his assessment of Michael's behavior - he says 'demanding' but not 'harassment.' What's the distinction in his observations?"
+                        ]
+                    },
+                    {
+                        id: "williams",
+                        name: "Karen Williams",
+                        role: "HR Director",
+                        priority: "medium",
+                        involvement: "procedural",
+                        connections: ["adams"],
+                        suggestions: [
+                            "Request the complete October 20 email from Jennifer - what exactly did she say about 'work environment' concerns?",
+                            "Get detailed notes from the November 18 meeting - when did Jennifer first mention the November 12 incident?",
+                            "Verify the time-tracking records for Michael Chen on November 12 - who approved it, when was it requested?",
+                            "Ask if there were any prior complaints or concerns raised about Michael Chen before this case"
+                        ]
+                    }
+                ]
+            };
+        }
+
+        // Navigation
+        function switchView(viewName) {
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-view="${viewName}"]`).classList.add('active');
+            
+            // Update content
+            document.querySelectorAll('.view-content').forEach(view => {
+                view.style.display = 'none';
+            });
+            document.getElementById(viewName + 'View').style.display = 'block';
+            
+            // Update title
+            const titles = {
+                upload: 'Upload Document',
+                viewer: 'Document Viewer',
+                timeline: 'Timeline & Testimonies',
+                network: 'Network Analysis'
+            };
+            document.getElementById('pageTitle').textContent = titles[viewName];
+            
+            appState.currentView = viewName;
+            
+            // Initialize view-specific features
+            if (viewName === 'network' && appState.analysisComplete) {
+                setTimeout(() => renderNetworkGraph(), 100);
+            }
+        }
+
+        // File Upload Handler
+        function setupUpload() {
+            const uploadZone = document.getElementById('uploadZone');
+            const fileInput = document.getElementById('fileInput');
+            
+            uploadZone.addEventListener('click', () => fileInput.click());
+            
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+            
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+            
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileUpload(files[0]);
+                }
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileUpload(e.target.files[0]);
+                }
+            });
+        }
+
+        function handleFileUpload(file) {
+            // Show loading
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.add('visible');
+            
+            // Update status
+            const statusBadge = document.getElementById('statusBadge');
+            statusBadge.className = 'status-badge processing';
+            statusBadge.innerHTML = `
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <circle cx="8" cy="8" r="8"/>
+                </svg>
+                Processing
+            `;
+            
+            // Simulate processing (in real app, this would be actual file processing)
+            setTimeout(() => {
+                appState.mockData = generateMockAnalysis();
+                appState.documentLoaded = true;
+                appState.analysisComplete = true;
+                
+                // Load document viewer
+                loadDocumentViewer();
+                
+                // Load timeline
+                loadTimeline();
+                
+                // Load testimonies
+                loadTestimonies();
+                
+                // Load inconsistencies
+                loadInconsistencies();
+                
+                // Load network contacts
+                loadNetworkContacts();
+                
+                // Hide loading
+                loadingOverlay.classList.remove('visible');
+                
+                // Update status
+                statusBadge.className = 'status-badge ready';
+                statusBadge.innerHTML = `
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <circle cx="8" cy="8" r="8"/>
+                    </svg>
+                    Analysis Complete
+                `;
+                
+                // Show perspective selector
+                document.getElementById('perspectiveSelector').style.display = 'flex';
+                
+                // Switch to viewer
+                switchView('viewer');
+            }, 2500);
+        }
+
+        function loadDocumentViewer() {
+            const doc = appState.mockData.document;
+            document.getElementById('docTitle').textContent = doc.title;
+            document.getElementById('docCase').textContent = doc.case;
+            document.getElementById('docDate').textContent = doc.date;
+            document.getElementById('docInvestigator').textContent = doc.investigator;
+            document.getElementById('docContent').innerHTML = doc.content;
+        }
+
+        function loadTimeline() {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+            
+            appState.mockData.timeline.forEach((item, index) => {
+                const timelineItem = document.createElement('div');
+                timelineItem.className = 'timeline-item';
+                timelineItem.innerHTML = `
+                    <div class="timeline-marker ${item.inconsistency ? 'has-inconsistency' : ''}"></div>
+                    <div class="timeline-date">${item.date} ${createSourceCitation(item.source)}</div>
+                    <div class="timeline-event">${item.event}</div>
+                    ${item.inconsistency ? `
+                        <div class="timeline-inconsistency">
+                            <div class="inconsistency-flag">
+                                <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                                </svg>
+                                ${item.inconsistency.type}
+                            </div>
+                            <div class="inconsistency-detail">${item.inconsistency.description}</div>
+                        </div>
+                    ` : ''}
+                `;
+                timeline.appendChild(timelineItem);
+            });
+        }
+
+        function loadTestimonies() {
+            const tree = document.getElementById('testimoniesTree');
+            tree.innerHTML = '';
+            
+            appState.mockData.testimonies.forEach((person, index) => {
+                const node = document.createElement('div');
+                node.className = 'tree-node';
+                
+                const childrenId = `children-${index}`;
+                node.innerHTML = `
+                    <div class="tree-parent" onclick="toggleTreeNode('${childrenId}')">
+                        <div class="tree-toggle" id="toggle-${childrenId}">›</div>
+                        <div class="tree-person-name">${person.name}</div>
+                        <div style="flex: 1"></div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">${person.role}</div>
+                    </div>
+                    <div class="tree-children" id="${childrenId}">
+                        ${person.statements.map(stmt => `
+                            <div class="tree-testimony">
+                                ${stmt.text}
+                                <div style="margin-top: 0.5rem; text-align: right;">
+                                    ${createSourceCitation(stmt.source)}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                tree.appendChild(node);
+            });
+            
+            // Setup search
+            document.getElementById('testimonySearch').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                document.querySelectorAll('.tree-node').forEach(node => {
+                    const text = node.textContent.toLowerCase();
+                    node.style.display = text.includes(searchTerm) ? 'block' : 'none';
+                });
+            });
+        }
+
+        function toggleTreeNode(childrenId) {
+            const children = document.getElementById(childrenId);
+            const toggle = document.getElementById(`toggle-${childrenId}`);
+            
+            if (children.classList.contains('visible')) {
+                children.classList.remove('visible');
+                toggle.classList.remove('expanded');
+            } else {
+                children.classList.add('visible');
+                toggle.classList.add('expanded');
+            }
+        }
+
+        function loadInconsistencies() {
+            const list = document.getElementById('inconsistenciesList');
+            list.innerHTML = '';
+            
+            appState.mockData.gaps.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `inconsistency-item gap-${item.priority}`;
+                div.innerHTML = `
+                    <div class="inconsistency-type">
+                        <span>${item.type}</span>
+                        <span class="gap-priority priority-${item.priority}">${item.priority} priority</span>
+                    </div>
+                    <div class="inconsistency-description">
+                        ${item.description}
+                        <div style="margin-top: 0.75rem;">
+                            ${createSourceCitation(item.source)}
+                        </div>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function loadNetworkContacts() {
+            const list = document.getElementById('contactsList');
+            list.innerHTML = '';
+            
+            // Filter to only involved parties
+            const involved = appState.mockData.network.filter(p => 
+                p.involvement === 'central' || p.involvement === 'direct'
+            );
+            
+            involved.forEach(person => {
+                const card = document.createElement('div');
+                card.className = 'contact-card';
+                card.innerHTML = `
+                    <div class="contact-header">
+                        <div class="contact-name">${person.name}</div>
+                        <div class="contact-priority priority-${person.priority}">${person.priority}</div>
+                    </div>
+                    <div class="contact-role">${person.role}</div>
+                    <div class="contact-suggestions">
+                        <div class="suggestions-label">
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 4px;">
+                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                                <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286zm1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94z"/>
+                            </svg>
+                            AI-Suggested Topics
+                        </div>
+                        <ul class="suggestions-list">
+                            ${person.suggestions.map(suggestion => `
+                                <li class="suggestion-item">
+                                    ${suggestion.text}
+                                    <div style="margin-top: 0.5rem;">
+                                        ${createSourceCitation(suggestion.source)}
+                                    </div>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    <div class="contact-actions">
+                        <button class="btn btn-small btn-outline">Schedule Interview</button>
+                        <button class="btn btn-small btn-outline">View Details</button>
+                    </div>
+                    <div class="contact-notes">
+                        <div class="notes-label">Follow-up Notes</div>
+                        <textarea class="notes-textarea" placeholder="Add notes about this contact..."></textarea>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function renderNetworkGraph() {
+            const svg = document.getElementById('networkGraph');
+            const width = svg.clientWidth;
+            const height = svg.clientHeight;
+            
+            svg.innerHTML = '';
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            
+            // Create network data
+            const nodes = appState.mockData.network.filter(p => 
+                p.involvement === 'central' || p.involvement === 'direct'
+            );
+            
+            // Position nodes in a circular layout
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = Math.min(width, height) / 3;
+            
+            const positions = nodes.map((node, i) => {
+                const angle = (i / nodes.length) * 2 * Math.PI - Math.PI / 2;
+                return {
+                    ...node,
+                    x: centerX + radius * Math.cos(angle),
+                    y: centerY + radius * Math.sin(angle)
+                };
+            });
+            
+            // Draw connections
+            const connections = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g'));
+            positions.forEach(source => {
+                source.connections.forEach(targetId => {
+                    const target = positions.find(p => p.id === targetId);
+                    if (target) {
+                        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                        line.setAttribute('x1', source.x);
+                        line.setAttribute('y1', source.y);
+                        line.setAttribute('x2', target.x);
+                        line.setAttribute('y2', target.y);
+                        line.setAttribute('stroke', '#3d4a5c');
+                        line.setAttribute('stroke-width', '2');
+                        line.setAttribute('opacity', '0.5');
+                        connections.appendChild(line);
+                    }
+                });
+            });
+            
+            // Draw nodes
+            positions.forEach(node => {
+                const group = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g'));
+                group.style.cursor = 'pointer';
+                
+                // Circle
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', node.x);
+                circle.setAttribute('cy', node.y);
+                circle.setAttribute('r', node.involvement === 'central' ? '40' : '30');
+                circle.setAttribute('fill', node.involvement === 'central' ? '#d4af37' : '#2d3748');
+                circle.setAttribute('stroke', '#d4af37');
+                circle.setAttribute('stroke-width', '2');
+                group.appendChild(circle);
+                
+                // Label
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', node.x);
+                text.setAttribute('y', node.y + (node.involvement === 'central' ? 60 : 50));
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', '#e8e8e8');
+                text.setAttribute('font-size', '14');
+                text.setAttribute('font-weight', '600');
+                text.textContent = node.name.split(' ')[0];
+                group.appendChild(text);
+                
+                // Add hover effect
+                group.addEventListener('mouseenter', () => {
+                    circle.setAttribute('fill', '#e8d19a');
+                });
+                group.addEventListener('mouseleave', () => {
+                    circle.setAttribute('fill', node.involvement === 'central' ? '#d4af37' : '#2d3748');
+                });
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Setup navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const view = item.getAttribute('data-view');
+                    if (view === 'upload' || appState.documentLoaded) {
+                        switchView(view);
+                    }
+                });
+            });
+            
+            // Setup upload
+            setupUpload();
+            
+            // Setup perspective selector
+            document.getElementById('perspectiveDropdown').addEventListener('change', (e) => {
+                appState.perspective = e.target.value;
+                alert(`Perspective switched to representing: ${e.target.value === 'complainant' ? 'Complainant (Jennifer Adams)' : 'Respondent (Michael Chen)'}\n\nIn a production app, all AI suggestions and analysis would be reframed based on this perspective.`);
+            });
+        });
+    </script>
+</body>
+</html>

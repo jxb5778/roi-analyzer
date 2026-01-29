@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROI Analysis Suite - Enhanced</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Crimson+Pro:wght@300;400;500;600&family=Source+Sans+3:wght@300;400;600&display=swap');
+        
+        :root {
+            --primary-dark: #1a1f2e;
+            --primary-medium: #2d3748;
+            --accent-gold: #d4af37;
+            --accent-gold-light: #e8d19a;
+            --text-primary: #e8e8e8;
+            --text-secondary: #a0aec0;
+            --bg-main: #0f1419;
+            --bg-card: #1a1f2e;
+            --bg-elevated: #242b3d;
+            --border-subtle: #2d3748;
+            --border-accent: #3d4a5c;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
+            --info: #4299e1;
+            --highlight-evidence: #4299e1;
+            --highlight-contradiction: #f56565;
+            --highlight-important: #d4af37;
+            --highlight-question: #ed8936;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            letter-spacing: 0.5px;
+        }
+        
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 1.5rem 0;
+            overflow-y: auto;
+        }
+        
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+        
+        .nav-section-title {
+            padding: 0 1.5rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .nav-item {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .nav-item:hover {
+            background: var(--bg-elevated);
+            border-left-color: var(--accent-gold);
+        }
+        
+        .nav-item.active {
+            background: var(--bg-elevated);
+            border-left-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.7;
+        }
+        
+        .nav-item.active .nav-icon {
+            opacity: 1;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .top-bar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .page-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .top-bar-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-badge.ready {
+            background: rgba(72, 187, 120, 0.1);
+            color: var(--success);
+        }
+        
+        .status-badge.processing {
+            background: rgba(237, 137, 54, 0.1);
+            color: var(--warning);
+        }
+        
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+        
+        /* Upload Screen */
+        .upload-container {
+            max-width: 600px;
+            margin: 4rem auto;
+            text-align: center;
+        }
+        
+        .upload-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        
+        .upload-description {
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            line-height: 1.8;
+        }
+        
+        .upload-zone {
+            border: 2px dashed var(--border-accent);
+            border-radius: 12px;
+            padding: 4rem 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--bg-card);
+        }
+        
+        .upload-zone:hover {
+            border-color: var(--accent-gold);
+            background: var(--bg-elevated);
+        }
+        
+        .upload-zone.dragover {
+            border-color: var(--accent-gold);
+            background: var(--bg-elevated);
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1.5rem;
+            opacity: 0.5;
+        }
+        
+        .upload-text {
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .upload-hint {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent-gold);
+            color: var(--primary-dark);
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-gold-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-accent);
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        
+        /* Split Pane Layout */
+        .split-pane-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1rem;
+            height: calc(100vh - 140px);
+        }
+        
+        .split-pane-left {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .split-pane-right {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow-y: auto;
+        }
+        
+        /* Document Viewer in Split Pane */
+        .document-viewer-pane {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .document-viewer-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .doc-viewer-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+        }
+        
+        .doc-viewer-tools {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .tool-btn {
+            padding: 0.5rem;
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tool-btn:hover, .tool-btn.active {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        
+        .document-viewer-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        
+        .doc-content {
+            line-height: 1.9;
+            font-size: 0.95rem;
+        }
+        
+        .doc-content p {
+            margin-bottom: 1.5rem;
+        }
+        
+        .doc-content h3 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 2rem 0 1rem 0;
+        }
+        
+        /* Highlight Styles */
+        .highlight {
+            padding: 0.125rem 0.25rem;
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .highlight-evidence { background: rgba(66, 153, 225, 0.3); }
+        .highlight-contradiction { background: rgba(245, 101, 101, 0.3); }
+        .highlight-important { background: rgba(212, 175, 55, 0.3); }
+        .highlight-question { background: rgba(237, 137, 54, 0.3); }
+        
+        .annotation-sidebar {
+            width: 300px;
+            background: var(--bg-elevated);
+            border-left: 1px solid var(--border-subtle);
+            padding: 1rem;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .annotation-sidebar.visible {
+            display: block;
+        }
+        
+        .annotation-item {
+            background: var(--bg-card);
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid var(--accent-gold);
+        }
+        
+        .annotation-type {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .annotation-text {
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .annotation-note {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        
+        /* Section Cards */
+        .section-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            padding: 1.5rem;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .search-box {
+            padding: 0.5rem 1rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            width: 250px;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent-gold), transparent);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+        
+        .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+        .timeline-item:nth-child(2) { animation-delay: 0.2s; }
+        .timeline-item:nth-child(3) { animation-delay: 0.3s; }
+        .timeline-item:nth-child(4) { animation-delay: 0.4s; }
+        .timeline-item:nth-child(5) { animation-delay: 0.5s; }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+        }
+        
+        .timeline-marker {
+            position: absolute;
+            left: -2rem;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            border: 3px solid var(--bg-main);
+        }
+        
+        .timeline-marker.gap {
+            background: var(--danger);
+        }
+        
+        .timeline-date {
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-event {
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .timeline-gap {
+            background: rgba(245, 101, 101, 0.1);
+            border-left: 3px solid var(--danger);
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+        }
+        
+        .gap-indicator {
+            color: var(--danger);
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Tree Table */
+        .tree-table {
+            margin-top: 1rem;
+        }
+        
+        .tree-node {
+            margin-bottom: 0.5rem;
+        }
+        
+        .tree-parent {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tree-parent:hover {
+            background: var(--bg-main);
+        }
+        
+        .tree-toggle {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-gold);
+            font-weight: bold;
+            transition: transform 0.2s ease;
+        }
+        
+        .tree-toggle.expanded {
+            transform: rotate(90deg);
+        }
+        
+        .tree-person-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .tree-compare-btn {
+            margin-left: auto;
+            padding: 0.25rem 0.75rem;
+            background: transparent;
+            border: 1px solid var(--border-accent);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tree-compare-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        
+        .tree-children {
+            margin-left: 2.5rem;
+            margin-top: 0.5rem;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .tree-children.visible {
+            display: block;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .tree-testimony {
+            padding: 0.75rem;
+            background: var(--bg-main);
+            border-left: 2px solid var(--border-accent);
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tree-testimony:hover {
+            border-left-color: var(--accent-gold);
+            background: var(--bg-elevated);
+        }
+        
+        /* Comparison Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-overlay.visible {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+        }
+        
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        .comparison-column {
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+        
+        .comparison-person {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin-bottom: 1.5rem;
+        }
+        
+        .comparison-statement {
+            background: var(--bg-main);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        
+        .comparison-statement.conflict {
+            border-left: 3px solid var(--danger);
+        }
+        
+        /* Strategy Workspace */
+        .workspace-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            height: calc(100vh - 140px);
+        }
+        
+        .workspace-editor {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .editor-toolbar {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .editor-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .editor-textarea {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            line-height: 1.8;
+            resize: none;
+        }
+        
+        .editor-textarea:focus {
+            outline: none;
+        }
+        
+        .evidence-locker {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .evidence-item {
+            background: var(--bg-elevated);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            cursor: move;
+            transition: all 0.2s ease;
+        }
+        
+        .evidence-item:hover {
+            transform: translateX(4px);
+            border-left: 3px solid var(--accent-gold);
+        }
+        
+        .evidence-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .evidence-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        /* Tasks */
+        .tasks-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        .task-list {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            padding: 1.5rem;
+        }
+        
+        .task-item {
+            background: var(--bg-elevated);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid var(--accent-gold);
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .task-priority {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .priority-high {
+            background: rgba(245, 101, 101, 0.2);
+            color: var(--danger);
+        }
+        
+        .priority-medium {
+            background: rgba(237, 137, 54, 0.2);
+            color: var(--warning);
+        }
+        
+        .priority-low {
+            background: rgba(72, 187, 120, 0.2);
+            color: var(--success);
+        }
+        
+        .task-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .task-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Inconsistencies Panel */
+        .inconsistencies-panel {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .inconsistency-item {
+            background: var(--bg-elevated);
+            border-left: 3px solid var(--danger);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        
+        .inconsistency-type {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--danger);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .inconsistency-description {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+        
+        /* Network Graph */
+        .network-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            height: calc(100vh - 140px);
+        }
+        
+        .graph-area {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            padding: 1.5rem;
+            position: relative;
+        }
+        
+        #networkGraph {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+        
+        .contacts-panel {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .contact-card {
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--accent-gold);
+        }
+        
+        .contact-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+        
+        .contact-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .contact-priority {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .contact-role {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .contact-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .btn-small {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.75rem;
+            border-radius: 4px;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-accent);
+            color: var(--text-secondary);
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        
+        .contact-notes {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+        
+        .notes-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .notes-textarea {
+            width: 100%;
+            background: var(--bg-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 0.5rem;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        .notes-textarea:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+        
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 20, 25, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .loading-overlay.visible {
+            display: flex;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border-subtle);
+            border-top-color: var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .split-pane-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .workspace-container,
+            .network-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-accent);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-gold);
+        }
+        
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+        
+        .flex-1 {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Analyzing Report of Investigation...</div>
+    </div>
+    
+    <!-- Comparison Modal -->
+    <div class="modal-overlay" id="comparisonModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Testimony Comparison</h2>
+                <button class="modal-close" onclick="closeComparisonModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="comparison-grid" id="comparisonContent">
+                    <!-- Comparison content will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">ROI Analysis</div>
+                <div class="logo-subtitle">Legal Intelligence Suite</div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Workspace</div>
+                    <div class="nav-item active" data-view="upload">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        Upload Document
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Analysis</div>
+                    <div class="nav-item" data-view="timeline">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Timeline & Testimonies
+                    </div>
+                    <div class="nav-item" data-view="strategy">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        Strategy Workspace
+                    </div>
+                    <div class="nav-item" data-view="network">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        Network & Contacts
+                    </div>
+                    <div class="nav-item" data-view="tasks">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                        </svg>
+                        Tasks & Deadlines
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title" id="pageTitle">Upload Document</div>
+                <div class="top-bar-actions">
+                    <button class="btn btn-secondary" id="exportBtn" style="display: none;" onclick="exportReport()">
+                        Export Report
+                    </button>
+                    <div class="status-badge ready" id="statusBadge">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <circle cx="8" cy="8" r="8"/>
+                        </svg>
+                        Ready
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-area" id="contentArea">
+                <!-- Upload View -->
+                <div id="uploadView" class="view-content">
+                    <div class="upload-container">
+                        <h1 class="upload-title">Begin Case Analysis</h1>
+                        <p class="upload-description">
+                            Upload a Report of Investigation (ROI) to begin comprehensive analysis. 
+                            The system will extract testimonies, build timelines, and identify inconsistencies 
+                            to strengthen your case strategy.
+                        </p>
+                        <div class="upload-zone" id="uploadZone">
+                            <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                            </svg>
+                            <div class="upload-text">Drop your ROI here or click to browse</div>
+                            <div class="upload-hint">Supports PDF, DOCX, TXT files</div>
+                            <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timeline View (with Split Pane) -->
+                <div id="timelineView" class="view-content" style="display: none;">
+                    <div class="split-pane-container">
+                        <!-- Left: Document Viewer -->
+                        <div class="split-pane-left">
+                            <div class="document-viewer-pane">
+                                <div class="document-viewer-header">
+                                    <div class="doc-viewer-title">Source Document</div>
+                                    <div class="doc-viewer-tools">
+                                        <button class="tool-btn" id="highlightBtn" title="Highlight Mode">
+                                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+                                            </svg>
+                                        </button>
+                                        <button class="tool-btn" id="annotationBtn" title="Show Annotations" onclick="toggleAnnotations()">
+                                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="document-viewer-content" id="splitDocViewer">
+                                    <!-- Document content will be inserted here -->
+                                </div>
+                            </div>
+                            <div class="annotation-sidebar" id="annotationSidebar">
+                                <h3 class="section-title" style="font-size: 1rem; margin-bottom: 1rem;">Annotations</h3>
+                                <div id="annotationList">
+                                    <!-- Annotations will appear here -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right: Analysis Content -->
+                        <div class="split-pane-right">
+                            <!-- Timeline Section -->
+                            <div class="section-card">
+                                <div class="section-header">
+                                    <h2 class="section-title">Timeline of Events</h2>
+                                    <div class="section-actions">
+                                        <button class="btn btn-small btn-secondary" onclick="showGapAnalysis()">Show Gaps</button>
+                                    </div>
+                                </div>
+                                <div class="timeline" id="timeline">
+                                    <!-- Timeline items will be inserted here -->
+                                </div>
+                            </div>
+                            
+                            <!-- Testimonies Section -->
+                            <div class="section-card">
+                                <div class="section-header">
+                                    <h2 class="section-title">Witness Testimonies</h2>
+                                    <input type="text" class="search-box" id="testimonySearch" placeholder="Search testimonies...">
+                                </div>
+                                <div class="tree-table" id="testimoniesTree">
+                                    <!-- Tree table will be inserted here -->
+                                </div>
+                            </div>
+                            
+                            <!-- Inconsistencies -->
+                            <div class="section-card">
+                                <h2 class="section-title">Inconsistencies Found</h2>
+                                <div id="inconsistenciesList">
+                                    <!-- Inconsistencies will be inserted here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Strategy Workspace View -->
+                <div id="strategyView" class="view-content" style="display: none;">
+                    <div class="workspace-container">
+                        <div class="workspace-editor">
+                            <div class="editor-toolbar">
+                                <button class="tool-btn" title="Bold">
+                                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M8.21 13c2.106 0 3.412-1.087 3.412-2.823 0-1.306-.984-2.283-2.324-2.386v-.055a2.176 2.176 0 0 0 1.852-2.14c0-1.51-1.162-2.46-3.014-2.46H3.843V13H8.21zM5.908 4.674h1.696c.963 0 1.517.451 1.517 1.244 0 .834-.629 1.32-1.73 1.32H5.908V4.673zm0 6.788V8.598h1.73c1.217 0 1.88.492 1.88 1.415 0 .943-.643 1.449-1.832 1.449H5.907z"/>
+                                    </svg>
+                                </button>
+                                <button class="tool-btn" title="Italic">
+                                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M7.991 11.674 9.53 4.455c.123-.595.246-.71 1.347-.807l.11-.52H7.211l-.11.52c1.06.096 1.128.212 1.005.807L6.57 11.674c-.123.595-.246.71-1.346.806l-.11.52h3.774l.11-.52c-1.06-.095-1.129-.211-1.006-.806z"/>
+                                    </svg>
+                                </button>
+                                <span style="flex: 1"></span>
+                                <button class="btn btn-small btn-secondary" onclick="saveStrategy()">Save Workspace</button>
+                            </div>
+                            <div class="editor-content">
+                                <textarea class="editor-textarea" id="strategyEditor" placeholder="Build your case strategy here...
+
+Key Arguments:
+• 
+
+Evidence to Support:
+• 
+
+Questions for Cross-Examination:
+• 
+
+Areas Requiring Further Investigation:
+• "></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="evidence-locker">
+                            <h2 class="section-title" style="margin-bottom: 1.5rem;">Evidence Locker</h2>
+                            <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                                Drag key evidence here for quick reference
+                            </p>
+                            <div id="evidenceItems">
+                                <div class="evidence-item" draggable="true">
+                                    <div class="evidence-label">Timeline Event</div>
+                                    <div class="evidence-text">November 12 incident - Respondent has documented absence</div>
+                                </div>
+                                <div class="evidence-item" draggable="true">
+                                    <div class="evidence-label">Inconsistency</div>
+                                    <div class="evidence-text">Date discrepancy: October 3 vs October 5-6</div>
+                                </div>
+                                <div class="evidence-item" draggable="true">
+                                    <div class="evidence-label">Key Witness</div>
+                                    <div class="evidence-text">Lisa Thompson - Direct observer of October incident</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Network View -->
+                <div id="networkView" class="view-content" style="display: none;">
+                    <div class="network-container">
+                        <div class="graph-area">
+                            <div class="section-header">
+                                <h2 class="section-title">Involvement Network</h2>
+                            </div>
+                            <svg id="networkGraph"></svg>
+                        </div>
+                        
+                        <div class="contacts-panel">
+                            <h2 class="section-title">Key Contacts</h2>
+                            <div id="contactsList">
+                                <!-- Contact cards will be inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tasks View -->
+                <div id="tasksView" class="view-content" style="display: none;">
+                    <div class="tasks-container">
+                        <div class="task-list">
+                            <div class="section-header">
+                                <h2 class="section-title">Upcoming Tasks</h2>
+                                <button class="btn btn-small btn-primary" onclick="addTask()">+ New Task</button>
+                            </div>
+                            <div id="taskItems">
+                                <div class="task-item">
+                                    <div class="task-header">
+                                        <div class="task-title">Interview Lisa Thompson</div>
+                                        <div class="task-priority priority-high">High</div>
+                                    </div>
+                                    <div class="task-description">
+                                        Clarify October incident date and time. Prepare questions about her observation distance and what she heard.
+                                    </div>
+                                    <div class="task-meta">
+                                        <span>Due: Jan 30, 2026</span>
+                                        <span>•</span>
+                                        <span>Assigned to: You</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="task-item">
+                                    <div class="task-header">
+                                        <div class="task-title">Verify November 12 Records</div>
+                                        <div class="task-priority priority-high">High</div>
+                                    </div>
+                                    <div class="task-description">
+                                        Cross-reference HR records with security logs and parking data for Michael Chen's absence.
+                                    </div>
+                                    <div class="task-meta">
+                                        <span>Due: Jan 28, 2026</span>
+                                        <span>•</span>
+                                        <span>Assigned to: Paralegal</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="task-item">
+                                    <div class="task-header">
+                                        <div class="task-title">Review Email Records</div>
+                                        <div class="task-priority priority-medium">Medium</div>
+                                    </div>
+                                    <div class="task-description">
+                                        Examine email correspondence between complainant and HR for October 20 communication.
+                                    </div>
+                                    <div class="task-meta">
+                                        <span>Due: Feb 3, 2026</span>
+                                        <span>•</span>
+                                        <span>Assigned to: Associate</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="task-item">
+                                    <div class="task-header">
+                                        <div class="task-title">Prepare Cross-Examination Questions</div>
+                                        <div class="task-priority priority-medium">Medium</div>
+                                    </div>
+                                    <div class="task-description">
+                                        Develop question list for David Park regarding his remote attendance and timeline discrepancy.
+                                    </div>
+                                    <div class="task-meta">
+                                        <span>Due: Feb 5, 2026</span>
+                                        <span>•</span>
+                                        <span>Assigned to: You</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="task-list">
+                            <div class="section-header">
+                                <h2 class="section-title">Investigation Checklist</h2>
+                            </div>
+                            <div id="checklistItems">
+                                <div class="task-item" style="border-left-color: var(--success)">
+                                    <div class="task-header">
+                                        <div class="task-title">✓ Document Review Complete</div>
+                                    </div>
+                                    <div class="task-description">
+                                        Initial ROI review and analysis completed.
+                                    </div>
+                                </div>
+                                
+                                <div class="task-item">
+                                    <div class="task-header">
+                                        <div class="task-title">Timeline Gap Analysis</div>
+                                    </div>
+                                    <div class="task-description">
+                                        Identify periods with missing information or witness coverage.
+                                    </div>
+                                </div>
+                                
+                                <div class="task-item">
+                                    <div class="task-header">
+                                        <div class="task-title">Witness Credibility Assessment</div>
+                                    </div>
+                                    <div class="task-description">
+                                        Evaluate reliability and potential bias of each witness.
+                                    </div>
+                                </div>
+                                
+                                <div class="task-item">
+                                    <div class="task-header">
+                                        <div class="task-title">Evidence Corroboration Map</div>
+                                    </div>
+                                    <div class="task-description">
+                                        Document which claims are supported by physical evidence or multiple witnesses.
+                                    </div>
+                                </div>
+                                
+                                <div class="task-item">
+                                    <div class="task-header">
+                                        <div class="task-title">Client Strategy Session</div>
+                                    </div>
+                                    <div class="task-description">
+                                        Present findings and develop response strategy with client.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const appState = {
+            currentView: 'upload',
+            documentLoaded: false,
+            analysisComplete: false,
+            currentDocument: null,
+            mockData: null,
+            highlightMode: false,
+            annotations: []
+        };
+
+        // Mock Data Generator (same as before)
+        function generateMockAnalysis() {
+            return {
+                document: {
+                    title: "Report of Investigation - Case #2024-0847",
+                    case: "EEOC-2024-0847",
+                    date: "January 15, 2024",
+                    investigator: "Sarah Martinez, Senior Investigator",
+                    content: `
+                        <h3>Executive Summary</h3>
+                        <p>This report documents findings from investigation #2024-0847 regarding allegations of workplace harassment brought forth by the complainant, Jennifer Adams, against her supervisor, Michael Chen, at TechCorp Industries.</p>
+                        
+                        <h3>Background</h3>
+                        <p>The complainant filed a formal complaint on December 1, 2023, alleging a pattern of inappropriate behavior and hostile work environment spanning from September 2023 through November 2023. The investigation was initiated on December 5, 2023, and involved interviews with 12 witnesses, review of email communications, and examination of company records.</p>
+                        
+                        <h3>Findings</h3>
+                        <p>Multiple witnesses corroborated aspects of the complainant's testimony. The preponderance of evidence suggests that incidents occurred on multiple occasions during the timeframe specified. However, certain details regarding specific dates and locations show variation among witness accounts.</p>
+                        
+                        <h3>Witness Statements</h3>
+                        <p>Detailed testimony was collected from all relevant parties. The complainant provided specific accounts of three separate incidents occurring on September 15, October 3, and November 12. Supporting witnesses confirmed observing concerning behavior during the October timeframe, though exact dates varied in their recollection.</p>
+                        
+                        <h3>Key Evidence</h3>
+                        <p>Company records, including email logs, time-tracking systems, and security access logs, were examined. HR records confirm that Michael Chen took a personal day on November 12, 2023. Email correspondence between the complainant and HR on October 20, 2023 exists but does not specify detailed allegations at that time.</p>
+                        
+                        <h3>Conclusion</h3>
+                        <p>The investigation reveals conflicting testimony regarding specific dates and circumstances. While certain allegations are corroborated by witness testimony, others face evidentiary challenges. Further investigation may be warranted to resolve timeline discrepancies and clarify witness observations.</p>
+                    `
+                },
+                timeline: [
+                    {
+                        date: "September 15, 2023",
+                        event: "First alleged incident during team meeting. Complainant reports inappropriate comments made by supervisor.",
+                        witnesses: ["Jennifer Adams", "Lisa Thompson", "Emily Rodriguez"]
+                    },
+                    {
+                        date: "September 28, 2023",
+                        event: "Complainant discusses concerns with colleague Robert Kim, who advises documentation.",
+                        witnesses: ["Jennifer Adams", "Robert Kim"]
+                    },
+                    {
+                        date: "October 3-6, 2023",
+                        event: "Second alleged incident in office hallway. Date unclear - complainant states Oct 3, witness David Park recalls Oct 5-6.",
+                        witnesses: ["Jennifer Adams", "Lisa Thompson", "David Park"],
+                        gap: true
+                    },
+                    {
+                        date: "October 20, 2023",
+                        event: "Complainant sends email to HR representative expressing general workplace concerns.",
+                        witnesses: ["Jennifer Adams", "Karen Williams"]
+                    },
+                    {
+                        date: "November 12, 2023",
+                        event: "Third alleged incident during after-hours work session. No direct witnesses. CONFLICT: HR records show Michael Chen took personal day.",
+                        witnesses: ["Jennifer Adams"],
+                        conflict: true
+                    },
+                    {
+                        date: "November 18, 2023",
+                        event: "Complainant meets with HR Director Karen Williams to discuss filing formal complaint.",
+                        witnesses: ["Jennifer Adams", "Karen Williams"]
+                    },
+                    {
+                        date: "December 1, 2023",
+                        event: "Formal complaint filed with EEOC. Investigation officially initiated.",
+                        witnesses: ["Jennifer Adams", "Karen Williams"]
+                    }
+                ],
+                testimonies: [
+                    {
+                        name: "Jennifer Adams",
+                        role: "Complainant",
+                        statements: [
+                            "The first incident occurred on September 15 during our weekly team meeting. Michael made several inappropriate comments about my appearance in front of the entire team.",
+                            "On October 3, I encountered Michael in the hallway near the break room around 2:30 PM. He made unwanted physical contact and inappropriate remarks.",
+                            "The most serious incident happened on November 12 when I was working late. Michael came to my desk around 7 PM and made explicit comments. I felt threatened and unsafe.",
+                            "I spoke with Robert Kim about the situation in late September. He encouraged me to document everything that was happening."
+                        ]
+                    },
+                    {
+                        name: "Michael Chen",
+                        role: "Respondent / Supervisor",
+                        statements: [
+                            "I have always maintained professional relationships with all team members. These allegations are completely unfounded.",
+                            "Regarding the team meeting on September 15, I recall complimenting the team's work, but I don't remember making any personal comments.",
+                            "I may have had a brief conversation with Ms. Adams in early October, but it was entirely work-related and professional.",
+                            "I was not in the office on November 12. I had taken a personal day, which is documented in the company's time-tracking system."
+                        ]
+                    },
+                    {
+                        name: "Lisa Thompson",
+                        role: "Team Member / Witness",
+                        statements: [
+                            "I was present at the September 15 meeting. I did notice Michael making comments toward Jennifer, but I wasn't close enough to hear exactly what was said.",
+                            "I saw Michael and Jennifer talking in the hallway on what I think was early October. It was a Tuesday or Wednesday around lunch time. They seemed to be having a heated discussion.",
+                            "Jennifer confided in me around mid-October that she was having problems with Michael, but she didn't give me specific details at that time."
+                        ]
+                    },
+                    {
+                        name: "David Park",
+                        role: "Team Member / Witness",
+                        statements: [
+                            "I attended the September 15 meeting remotely via video call, so I can't speak to what happened in the room.",
+                            "I remember seeing Michael and Jennifer in the hallway in October. I believe it was October 5 or 6, not the 3rd. It was definitely after the monthly review meeting.",
+                            "Michael has always seemed professional in my interactions with him. I haven't personally witnessed any inappropriate behavior."
+                        ]
+                    },
+                    {
+                        name: "Robert Kim",
+                        role: "Senior Team Member / Advisor",
+                        statements: [
+                            "Jennifer approached me in late September about concerns with Michael. She seemed genuinely distressed and asked for advice on how to handle the situation.",
+                            "I advised her to document everything and consider speaking with HR. I didn't witness any of the alleged incidents directly.",
+                            "I've worked with Michael for three years. While he can be demanding, I haven't seen behavior that I would characterize as harassment."
+                        ]
+                    },
+                    {
+                        name: "Karen Williams",
+                        role: "HR Director",
+                        statements: [
+                            "Jennifer first contacted me via email on October 20 expressing general concerns about the work environment. She requested a meeting.",
+                            "We met on November 18 to discuss her concerns in detail. At that meeting, she disclosed specific allegations against Michael Chen.",
+                            "I reviewed company records and confirmed that Michael Chen did take a personal day on November 12, 2023, as he stated."
+                        ]
+                    }
+                ],
+                inconsistencies: [
+                    {
+                        type: "Date Discrepancy",
+                        description: "The complainant states the October incident occurred on October 3, while witness David Park recalls seeing them in the hallway on October 5 or 6, not the 3rd. Witness Lisa Thompson cannot provide a specific date but recalls it was 'early October' around 'lunch time'."
+                    },
+                    {
+                        type: "Location/Time Conflict",
+                        description: "The complainant describes the October 3 incident as occurring 'in the hallway near the break room around 2:30 PM.' However, Lisa Thompson places the time around 'lunch time', which would typically be 12-1 PM, creating a significant time discrepancy."
+                    },
+                    {
+                        type: "Contradictory Evidence",
+                        description: "The complainant alleges the November 12 incident occurred when she 'was working late' around '7 PM.' However, HR records confirm that Michael Chen took a personal day on November 12 and company security logs show no after-hours access by Chen that day."
+                    },
+                    {
+                        type: "Timeline Inconsistency",
+                        description: "The complainant states she 'spoke with Robert Kim about the situation in late September.' However, the complainant's email to HR on October 20 makes no mention of previous incidents or consultations with colleagues."
+                    },
+                    {
+                        type: "Witness Account Variation",
+                        description: "Multiple witnesses describe the September 15 meeting differently. Emily Rodriguez states it 'seemed like a normal team meeting', while Lisa Thompson 'noticed Michael making comments' but couldn't hear them. David Park was remote and has no direct observation."
+                    }
+                ],
+                network: [
+                    {
+                        id: "adams",
+                        name: "Jennifer Adams",
+                        role: "Complainant",
+                        priority: "high",
+                        involvement: "central",
+                        connections: ["chen", "kim", "thompson", "williams"]
+                    },
+                    {
+                        id: "chen",
+                        name: "Michael Chen",
+                        role: "Respondent",
+                        priority: "high",
+                        involvement: "central",
+                        connections: ["adams", "park", "kim"]
+                    },
+                    {
+                        id: "thompson",
+                        name: "Lisa Thompson",
+                        role: "Direct Witness",
+                        priority: "high",
+                        involvement: "direct",
+                        connections: ["adams", "park"]
+                    },
+                    {
+                        id: "park",
+                        name: "David Park",
+                        role: "Witness",
+                        priority: "medium",
+                        involvement: "direct",
+                        connections: ["chen", "thompson"]
+                    },
+                    {
+                        id: "kim",
+                        name: "Robert Kim",
+                        role: "Advisor",
+                        priority: "medium",
+                        involvement: "indirect",
+                        connections: ["adams", "chen"]
+                    },
+                    {
+                        id: "williams",
+                        name: "Karen Williams",
+                        role: "HR Director",
+                        priority: "medium",
+                        involvement: "procedural",
+                        connections: ["adams"]
+                    }
+                ]
+            };
+        }
+
+        // Navigation
+        function switchView(viewName) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-view="${viewName}"]`).classList.add('active');
+            
+            document.querySelectorAll('.view-content').forEach(view => {
+                view.style.display = 'none';
+            });
+            document.getElementById(viewName + 'View').style.display = 'block';
+            
+            const titles = {
+                upload: 'Upload Document',
+                timeline: 'Timeline & Testimonies',
+                strategy: 'Strategy Workspace',
+                network: 'Network Analysis',
+                tasks: 'Tasks & Deadlines'
+            };
+            document.getElementById('pageTitle').textContent = titles[viewName];
+            
+            appState.currentView = viewName;
+            
+            if (viewName === 'network' && appState.analysisComplete) {
+                setTimeout(() => renderNetworkGraph(), 100);
+            }
+        }
+
+        // File Upload Handler
+        function setupUpload() {
+            const uploadZone = document.getElementById('uploadZone');
+            const fileInput = document.getElementById('fileInput');
+            
+            uploadZone.addEventListener('click', () => fileInput.click());
+            
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+            
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+            
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileUpload(files[0]);
+                }
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileUpload(e.target.files[0]);
+                }
+            });
+        }
+
+        function handleFileUpload(file) {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.add('visible');
+            
+            const statusBadge = document.getElementById('statusBadge');
+            statusBadge.className = 'status-badge processing';
+            statusBadge.innerHTML = `
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <circle cx="8" cy="8" r="8"/>
+                </svg>
+                Processing
+            `;
+            
+            setTimeout(() => {
+                appState.mockData = generateMockAnalysis();
+                appState.documentLoaded = true;
+                appState.analysisComplete = true;
+                
+                loadSplitDocViewer();
+                loadTimeline();
+                loadTestimonies();
+                loadInconsistencies();
+                loadNetworkContacts();
+                
+                document.getElementById('exportBtn').style.display = 'block';
+                
+                loadingOverlay.classList.remove('visible');
+                
+                statusBadge.className = 'status-badge ready';
+                statusBadge.innerHTML = `
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <circle cx="8" cy="8" r="8"/>
+                    </svg>
+                    Analysis Complete
+                `;
+                
+                switchView('timeline');
+            }, 2500);
+        }
+
+        function loadSplitDocViewer() {
+            const viewer = document.getElementById('splitDocViewer');
+            viewer.innerHTML = `<div class="doc-content">${appState.mockData.document.content}</div>`;
+        }
+
+        function loadTimeline() {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+            
+            appState.mockData.timeline.forEach((item, index) => {
+                const timelineItem = document.createElement('div');
+                timelineItem.className = 'timeline-item';
+                
+                let markerClass = 'timeline-marker';
+                if (item.gap || item.conflict) markerClass += ' gap';
+                
+                timelineItem.innerHTML = `
+                    <div class="${markerClass}"></div>
+                    <div class="timeline-date">${item.date}</div>
+                    <div class="timeline-event">${item.event}</div>
+                `;
+                
+                if (item.gap) {
+                    timelineItem.innerHTML += `
+                        <div class="timeline-gap" style="margin-top: 0.5rem;">
+                            <div class="gap-indicator">⚠ Date Uncertainty</div>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                Conflicting witness accounts on exact date. Requires clarification.
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                timeline.appendChild(timelineItem);
+            });
+        }
+
+        function loadTestimonies() {
+            const tree = document.getElementById('testimoniesTree');
+            tree.innerHTML = '';
+            
+            appState.mockData.testimonies.forEach((person, index) => {
+                const node = document.createElement('div');
+                node.className = 'tree-node';
+                
+                const childrenId = `children-${index}`;
+                node.innerHTML = `
+                    <div class="tree-parent" onclick="toggleTreeNode('${childrenId}')">
+                        <div class="tree-toggle" id="toggle-${childrenId}">›</div>
+                        <div class="tree-person-name">${person.name}</div>
+                        <div style="flex: 1"></div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">${person.role}</div>
+                        <button class="tree-compare-btn" onclick="event.stopPropagation(); openComparison('${person.name}')">Compare</button>
+                    </div>
+                    <div class="tree-children" id="${childrenId}">
+                        ${person.statements.map((stmt, idx) => `
+                            <div class="tree-testimony" onclick="highlightInDoc('${person.name}', ${idx})">${stmt}</div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                tree.appendChild(node);
+            });
+            
+            document.getElementById('testimonySearch').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                document.querySelectorAll('.tree-node').forEach(node => {
+                    const text = node.textContent.toLowerCase();
+                    node.style.display = text.includes(searchTerm) ? 'block' : 'none';
+                });
+            });
+        }
+
+        function toggleTreeNode(childrenId) {
+            const children = document.getElementById(childrenId);
+            const toggle = document.getElementById(`toggle-${childrenId}`);
+            
+            if (children.classList.contains('visible')) {
+                children.classList.remove('visible');
+                toggle.classList.remove('expanded');
+            } else {
+                children.classList.add('visible');
+                toggle.classList.add('expanded');
+            }
+        }
+
+        function loadInconsistencies() {
+            const list = document.getElementById('inconsistenciesList');
+            list.innerHTML = '';
+            
+            appState.mockData.inconsistencies.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'inconsistency-item';
+                div.innerHTML = `
+                    <div class="inconsistency-type">${item.type}</div>
+                    <div class="inconsistency-description">${item.description}</div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function loadNetworkContacts() {
+            const list = document.getElementById('contactsList');
+            list.innerHTML = '';
+            
+            const involved = appState.mockData.network.filter(p => 
+                p.involvement === 'central' || p.involvement === 'direct'
+            );
+            
+            involved.forEach(person => {
+                const card = document.createElement('div');
+                card.className = 'contact-card';
+                card.innerHTML = `
+                    <div class="contact-header">
+                        <div class="contact-name">${person.name}</div>
+                        <div class="contact-priority priority-${person.priority}">${person.priority}</div>
+                    </div>
+                    <div class="contact-role">${person.role}</div>
+                    <div class="contact-actions">
+                        <button class="btn btn-small btn-outline">Schedule Interview</button>
+                        <button class="btn btn-small btn-outline">View Timeline</button>
+                    </div>
+                    <div class="contact-notes">
+                        <div class="notes-label">Interview Notes</div>
+                        <textarea class="notes-textarea" placeholder="Add notes about this contact..."></textarea>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function renderNetworkGraph() {
+            const svg = document.getElementById('networkGraph');
+            const width = svg.clientWidth;
+            const height = svg.clientHeight;
+            
+            svg.innerHTML = '';
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            
+            const nodes = appState.mockData.network.filter(p => 
+                p.involvement === 'central' || p.involvement === 'direct'
+            );
+            
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = Math.min(width, height) / 3;
+            
+            const positions = nodes.map((node, i) => {
+                const angle = (i / nodes.length) * 2 * Math.PI - Math.PI / 2;
+                return {
+                    ...node,
+                    x: centerX + radius * Math.cos(angle),
+                    y: centerY + radius * Math.sin(angle)
+                };
+            });
+            
+            const connections = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g'));
+            positions.forEach(source => {
+                source.connections.forEach(targetId => {
+                    const target = positions.find(p => p.id === targetId);
+                    if (target) {
+                        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                        line.setAttribute('x1', source.x);
+                        line.setAttribute('y1', source.y);
+                        line.setAttribute('x2', target.x);
+                        line.setAttribute('y2', target.y);
+                        line.setAttribute('stroke', '#3d4a5c');
+                        line.setAttribute('stroke-width', '2');
+                        line.setAttribute('opacity', '0.5');
+                        connections.appendChild(line);
+                    }
+                });
+            });
+            
+            positions.forEach(node => {
+                const group = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g'));
+                group.style.cursor = 'pointer';
+                
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', node.x);
+                circle.setAttribute('cy', node.y);
+                circle.setAttribute('r', node.involvement === 'central' ? '40' : '30');
+                circle.setAttribute('fill', node.involvement === 'central' ? '#d4af37' : '#2d3748');
+                circle.setAttribute('stroke', '#d4af37');
+                circle.setAttribute('stroke-width', '2');
+                group.appendChild(circle);
+                
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', node.x);
+                text.setAttribute('y', node.y + (node.involvement === 'central' ? 60 : 50));
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', '#e8e8e8');
+                text.setAttribute('font-size', '14');
+                text.setAttribute('font-weight', '600');
+                text.textContent = node.name.split(' ')[0];
+                group.appendChild(text);
+                
+                group.addEventListener('mouseenter', () => {
+                    circle.setAttribute('fill', '#e8d19a');
+                });
+                group.addEventListener('mouseleave', () => {
+                    circle.setAttribute('fill', node.involvement === 'central' ? '#d4af37' : '#2d3748');
+                });
+            });
+        }
+
+        // Annotation functions
+        function toggleAnnotations() {
+            const sidebar = document.getElementById('annotationSidebar');
+            const btn = document.getElementById('annotationBtn');
+            sidebar.classList.toggle('visible');
+            btn.classList.toggle('active');
+        }
+
+        function highlightInDoc(person, statementIdx) {
+            console.log(`Highlighting statement ${statementIdx} from ${person}`);
+            // In a real implementation, this would scroll to and highlight the relevant document section
+        }
+
+        // Comparison modal
+        function openComparison(personName) {
+            const person = appState.mockData.testimonies.find(p => p.name === personName);
+            const complainant = appState.mockData.testimonies[0]; // Jennifer Adams
+            
+            const modal = document.getElementById('comparisonModal');
+            const content = document.getElementById('comparisonContent');
+            
+            content.innerHTML = `
+                <div class="comparison-column">
+                    <h3 class="comparison-person">${complainant.name}</h3>
+                    ${complainant.statements.map(stmt => `
+                        <div class="comparison-statement">${stmt}</div>
+                    `).join('')}
+                </div>
+                <div class="comparison-column">
+                    <h3 class="comparison-person">${person.name}</h3>
+                    ${person.statements.map(stmt => `
+                        <div class="comparison-statement">${stmt}</div>
+                    `).join('')}
+                </div>
+            `;
+            
+            modal.classList.add('visible');
+        }
+
+        function closeComparisonModal() {
+            document.getElementById('comparisonModal').classList.remove('visible');
+        }
+
+        // Strategy workspace functions
+        function saveStrategy() {
+            const content = document.getElementById('strategyEditor').value;
+            localStorage.setItem('roi-strategy', content);
+            alert('Strategy workspace saved!');
+        }
+
+        // Task functions
+        function addTask() {
+            alert('Task creation dialog would open here');
+        }
+
+        // Gap analysis
+        function showGapAnalysis() {
+            alert('Detailed gap analysis view would open here');
+        }
+
+        // Export function
+        function exportReport() {
+            alert('Export report functionality would generate a comprehensive PDF here');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const view = item.getAttribute('data-view');
+                    if (view === 'upload' || appState.documentLoaded) {
+                        switchView(view);
+                    }
+                });
+            });
+            
+            setupUpload();
+            
+            // Load saved strategy if exists
+            const savedStrategy = localStorage.getItem('roi-strategy');
+            if (savedStrategy) {
+                document.getElementById('strategyEditor').value = savedStrategy;
+            }
+        });
+    </script>
+</body>
+</html>
